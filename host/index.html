@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Host Dashboard — Dual-Stream Video</title>
+  <meta name="description" content="Host dashboard receiving dual live video streams (webcam with timestamp overlay and screen share) from the client via WebRTC peer-to-peer connection." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="header">
+    <div class="logo">
+      <span class="logo-dot" style="background: #f59e0b;"></span>
+      <span>StreamLink</span>
+      <span class="badge host-badge">HOST</span>
+    </div>
+    <div class="status-pill" id="status-pill">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Waiting for client…</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Waiting overlay -->
+    <div class="waiting-overlay" id="waiting-overlay">
+      <div class="waiting-content">
+        <div class="pulse-ring"></div>
+        <div class="pulse-core"></div>
+        <h2>Awaiting Connection</h2>
+        <p>Open the <a href="/client/index.html" target="_blank">Client Interface</a> in another tab and click <strong>Start Streaming</strong>.</p>
+      </div>
+    </div>
+
+    <!-- Dashboard (shown once streams arrive) -->
+    <section class="dashboard hidden" id="dashboard">
+      <div class="streams-grid">
+        <!-- Webcam with timestamp -->
+        <div class="stream-card featured" id="cam-card">
+          <div class="stream-header">
+            <span class="stream-label">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              Webcam Feed (Timestamp Embedded)
+            </span>
+            <span class="live-badge">● RECEIVING</span>
+          </div>
+          <video id="host-webcam" autoplay playsinline></video>
+        </div>
+
+        <!-- Screen share -->
+        <div class="stream-card" id="screen-card">
+          <div class="stream-header">
+            <span class="stream-label">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h3l-1 1v1h12v-1l-1-1h3c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H4V5h16v11z"/></svg>
+              Screen Share Feed
+            </span>
+            <span class="live-badge">● RECEIVING</span>
+          </div>
+          <video id="host-screen" autoplay playsinline></video>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="info-item">
+          <span class="info-label">Protocol</span>
+          <span class="info-val">WebRTC P2P</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Tracks Received</span>
+          <span class="info-val" id="tracks-received">0 / 2</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">ICE State</span>
+          <span class="info-val" id="ice-state">—</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Connection</span>
+          <span class="info-val" id="conn-state">—</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="host.js"></script>
+</body>
+</html>

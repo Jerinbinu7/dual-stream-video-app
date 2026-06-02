@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client — Dual-Stream Video</title>
+  <meta name="description" content="Client interface for dual-stream live video: captures webcam with timestamp overlay and screen share, transmitting both to the host dashboard in real-time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="header">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      <span>StreamLink</span>
+      <span class="badge" id="role-badge">CLIENT</span>
+    </div>
+    <div class="status-pill" id="status-pill">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Initializing…</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Intro card -->
+    <section class="intro-card" id="intro-card">
+      <h1>Dual-Stream Broadcaster</h1>
+      <p>This interface captures your <strong>webcam</strong> (with live timestamp) and your <strong>screen</strong> simultaneously, then streams both to the Host Dashboard over a peer-to-peer WebRTC connection.</p>
+      <button class="btn-primary" id="start-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8 5v14l11-7z"/></svg>
+        Start Streaming
+      </button>
+    </section>
+
+    <!-- Preview section (hidden until stream starts) -->
+    <section class="preview-section hidden" id="preview-section">
+      <div class="streams-grid">
+        <!-- Webcam + Canvas -->
+        <div class="stream-card" id="cam-card">
+          <div class="stream-header">
+            <span class="stream-label">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              Webcam (with Timestamp)
+            </span>
+            <span class="live-badge">● LIVE</span>
+          </div>
+          <!-- The canvas is what gets transmitted; the raw video feeds it -->
+          <div class="canvas-wrapper">
+            <video id="raw-webcam" autoplay muted playsinline></video>
+            <canvas id="timestamp-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Screen Share -->
+        <div class="stream-card" id="screen-card">
+          <div class="stream-header">
+            <span class="stream-label">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h3l-1 1v1h12v-1l-1-1h3c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H4V5h16v11z"/></svg>
+              Screen Share
+            </span>
+            <span class="live-badge">● LIVE</span>
+          </div>
+          <video id="screen-preview" autoplay muted playsinline></video>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="info-item">
+          <span class="info-label">Protocol</span>
+          <span class="info-val">WebRTC P2P</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Webcam Track</span>
+          <span class="info-val" id="cam-track-status">—</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Screen Track</span>
+          <span class="info-val" id="screen-track-status">—</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">ICE State</span>
+          <span class="info-val" id="ice-state">—</span>
+        </div>
+      </div>
+
+      <button class="btn-stop" id="stop-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M6 6h12v12H6z"/></svg>
+        Stop Stream
+      </button>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
